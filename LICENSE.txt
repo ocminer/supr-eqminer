@@ -1,0 +1,19 @@
+supr-eqminer — End User Licence
+
+Copyright (c) 2026 Suprnova. All rights reserved.
+
+This software is distributed in binary form only. You are granted a personal,
+non-exclusive, non-transferable licence to run the supplied binaries to mine.
+
+You may not: reverse engineer, disassemble, decompile, deobfuscate, or otherwise
+attempt to derive the source code or the device kernels of this software; modify,
+adapt, or create derivative works of it; or redistribute, sell, rent, lease, or
+sublicense it, except that you may share the unmodified release archives as
+downloaded, with this licence and the checksums intact.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. IN NO EVENT SHALL
+THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE
+USE OF THE SOFTWARE.
+
+The binaries contain components under their own licences (e.g. the NVIDIA CUDA
+runtime). Those licences are unaffected by the terms above.

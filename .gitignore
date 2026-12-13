@@ -1,0 +1,6 @@
+# This repo holds documentation and release metadata only. Never commit source or binaries here.
+*
+!README.md
+!LICENSE.txt
+!.gitignore
+!SHA256SUMS
