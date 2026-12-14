@@ -1,4 +1,4 @@
-# supr-eqminer 1.0.1
+# supr-eqminer 1.0.2
 
 A fast GPU miner for **TCASH (TCSH)** — Equihash 200,9 with the BLAKE3 list hash. By Suprnova.
 
@@ -34,13 +34,13 @@ Use your **shielded unified TCASH address** (starts with `tcu1`). The worker nam
 Linux:
 
 ```
-./supr-eqminer -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1
+./supr-eqminer -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1
 ```
 
 Windows (or edit and double-click `start.bat`):
 
 ```
-supr-eqminer.exe -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1
+supr-eqminer.exe -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1
 ```
 
 ## Mining on Suprnova
@@ -58,22 +58,22 @@ Mining on Suprnova has no dev fee. Examples:
 
 ```
 # every GPU in the rig, plain stratum
-supr-eqminer -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1
+supr-eqminer -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1
 
 # encrypted - when your provider, router or antivirus cuts plain mining traffic
-supr-eqminer -o stratum+ssl://tcash.suprnova.cc:8586 -u tcu1YOURADDRESS.rig1
+supr-eqminer -a 200_9 -o stratum+ssl://tcash.suprnova.cc:8586 -u tcu1YOURADDRESS.rig1
 
 # only GPUs 0 and 2, under their own worker name
-supr-eqminer -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1b -d 0,2
+supr-eqminer -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1b -d 0,2
 
 # a farm behind a stratum proxy, or rented hashrate
-supr-eqminer -o stratum+tcp://tcash.suprnova.cc:8585 -u tcu1YOURADDRESS.farm
+supr-eqminer -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8585 -u tcu1YOURADDRESS.farm
 
 # JSON stats API for a mining OS + ccminer-style API for a monitoring tool on the network
-supr-eqminer -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1 --api -b 0.0.0.0:4068
+supr-eqminer -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1 --api -b 0.0.0.0:4068
 
 # only the AMD cards of a mixed rig
-supr-eqminer -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1 --backend opencl
+supr-eqminer -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1 --backend opencl
 ```
 
 Your stats, payouts and blocks: https://tcash.suprnova.cc (log in with the same `tcu1…` address).
@@ -89,12 +89,13 @@ Measured with this miner on our own rigs, one process per rig, every solution ve
 | RTX 5070 Ti | Blackwell | 1,710 | 240 W | 7.1 |
 | RTX 4070 Ti SUPER | Ada | 1,370 | 234 W | 5.9 |
 | RTX 5060 Ti | Blackwell | 870 | 143 W | 6.1 |
-| RTX 3070 | Ampere | 760 | 213 W | 3.6 |
-| CMP 170HX | Ampere (GA100) | 1,020 | | |
-| RX 7900 XTX | RDNA3 | 1,590 | | |
-| RX 9070 XT | RDNA4 | 1,427 | | |
-| Radeon VII / MI50 | Vega 20 | 613 | | |
-| RX 7600 XT | RDNA3 | 375 | | |
+| RTX 3070 | Ampere | 805 | | |
+| CMP 170HX | Ampere (GA100) | 1,285 | | |
+| GTX 1080 Ti | Pascal | 550 | | |
+| RX 7900 XTX | RDNA3 | 1,720 | | |
+| RX 9070 XT | RDNA4 | 1,447 | | |
+| Radeon VII / MI50 | Vega 20 | 650 | | |
+| RX 7600 XT | RDNA3 | 494 | | |
 
 Power is the board power the driver reports while mining, at stock settings. Compared with the coin's reference
 miner (tcash-nheqminer, one instance per card): RTX 5090 3,620 vs about 1,900 Sol/s, RTX 5070 Ti 1,710 vs 935,
@@ -104,7 +105,8 @@ Measure your own cards without a pool: `supr-eqminer --benchmark 60`.
 
 ## Requirements
 
-- **NVIDIA**: RTX 50 (Blackwell), RTX 40 (Ada), RTX 30 and A-series / CMP (Ampere). Driver **570 or newer**
+- **NVIDIA**: RTX 50 (Blackwell), RTX 40 (Ada), RTX 30 and A-series / CMP (Ampere), GTX 10 and P100 (Pascal);
+  RTX 20 / GTX 16 (Turing) and V100 (Volta) are expected to work but untested. Driver **570 or newer**
   (kernels built with CUDA 12.9; tested on drivers 610 to 620).
 - **AMD**: Radeon RX 9000 (RDNA4), RX 7000 (RDNA3), Instinct MI50 / Radeon VII (Vega 20); RX 6000 (RDNA2) is
   expected to work but untested. Needs an OpenCL runtime: ROCm on Linux, the Adrenalin driver on Windows.
@@ -118,7 +120,7 @@ Measure your own cards without a pool: `supr-eqminer --benchmark 60`.
 | `-o, --url <url>` | Pool: `stratum+tcp://host:port`, `stratum+ssl://host:port` (TLS), or `host:port`. IPv6: `[addr]:port`. |
 | `-u, --user <address.worker>` | Your shielded TCASH address (`tcu1…`), a dot, a worker name (optional). |
 | `-p, --pass <pass>` | Pool password (default `x`). |
-| `-a, --algo <name>` | Accepted for mining OS launchers: `tcash`, `equihash200_9_blake3` (the only algorithm). |
+| `-a, --algo <name>` | Algorithm, default `200_9` = Equihash 200,9 / BLAKE3 (TCASH). `tcash`, `equihash`, `equihash200_9_blake3` mean the same. |
 | `-d <list>` | GPUs to use, e.g. `0,2`. Default: all. Numbered in PCI bus order (like `nvidia-smi`), NVIDIA and AMD together. |
 | `--backend <auto\|cuda\|opencl>` | `auto` (default): NVIDIA via CUDA and AMD via OpenCL; `cuda` or `opencl`: only one of them. |
 | `-i <n>` | Intensity. `0` = automatic (default, fills the whole GPU); `1`–`99` = share of the GPU memory and work the miner may use, e.g. to keep a desktop responsive. |
@@ -171,7 +173,7 @@ Both APIs are **read-only** — nothing can be changed through them. One port ca
 
 ```
 $ echo summary | nc 127.0.0.1 4068
-NAME=supr-eqminer;VER=1.0.1;API=1.9;ALGO=equihash;GPUS=3;KHS=3.309;SOLV=0;ACC=188;REJ=0;ACCMN=3.012;DIFF=4096.000000;NETKHS=0;POOLS=1;WAIT=0;UPTIME=3720;TS=1797198366|
+NAME=supr-eqminer;VER=1.0.2;API=1.9;ALGO=200_9;GPUS=3;KHS=3.309;SOLV=0;ACC=188;REJ=0;ACCMN=3.012;DIFF=4096.000000;NETKHS=0;POOLS=1;WAIT=0;UPTIME=3720;TS=1797198366|
 ```
 
 Commands: `summary`, `threads` (per GPU: `TEMP`, `POWER` in mW, `FAN`, `RPM`, `FREQ`, `MEMFREQ`, `KHS`, `KHW`,
@@ -179,13 +181,13 @@ Commands: `summary`, `threads` (per GPU: `TEMP`, `POWER` in mW, `FAN`, `RPM`, `F
 
 ## HiveOS
 
-Use the `supr-eqminer-1.0.1_hiveos.tar.gz` package. Flight sheet → Miner: **Custom** → Setup Miner Config:
+Use the `supr-eqminer-1.0.2_hiveos.tar.gz` package. Flight sheet → Miner: **Custom** → Setup Miner Config:
 
 | Field | Value |
 |---|---|
 | Miner name | `supr-eqminer` (filled in from the URL) |
-| Installation URL | `https://github.com/ocminer/supr-eqminer/releases/download/v1.0.1/supr-eqminer-1.0.1_hiveos.tar.gz` |
-| Hash algorithm | `equihash` |
+| Installation URL | `https://github.com/ocminer/supr-eqminer/releases/download/v1.0.2/supr-eqminer-1.0.2_hiveos.tar.gz` |
+| Hash algorithm | `200_9` (passed to the miner as `-a 200_9`) |
 | Wallet and worker template | `%WAL%.%WORKER_NAME%` |
 | Pool URL | `stratum+tcp://tcash.suprnova.cc:8584` (or `stratum+ssl://tcash.suprnova.cc:8586`) |
 | Pass | `x` |
@@ -196,15 +198,15 @@ the HiveOS dashboard. NVIDIA and AMD rigs use the same package.
 
 ## mmpOS
 
-Use the `supr-eqminer-mmpos_1.0.1.tar.gz` package as a custom miner: pool `stratum+tcp://tcash.suprnova.cc:8584`,
-user `tcu1YOURADDRESS.<worker>`, pass `x`. It starts the stats API and reports hashrate per GPU and the share counts.
+Use the `supr-eqminer-mmpos_1.0.2.tar.gz` package as a custom miner: pool `stratum+tcp://tcash.suprnova.cc:8584`,
+user `tcu1YOURADDRESS.<worker>`, pass `x`, algorithm `200_9`. It starts the stats API and reports hashrate per GPU and the share counts.
 
 ## SimpleMining (SMOS)
 
 Choose **CUSTOM** and put the ZIP URL first in Miner OPTIONS, followed by the miner arguments:
 
 ```
-https://github.com/ocminer/supr-eqminer/releases/download/v1.0.1/supr-eqminer-1.0.1-smos.zip -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1 -p x
+https://github.com/ocminer/supr-eqminer/releases/download/v1.0.2/supr-eqminer-1.0.2-smos.zip -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1 -p x
 ```
 
 The ZIP contains one directory with the executable named `miner`. A real SMOS installation has not been tested yet.
@@ -212,7 +214,7 @@ The ZIP contains one directory with the executable named `miner`. A real SMOS in
 ## Docker / cloud GPUs (vast.ai, RunPod, …)
 
 Images on Docker Hub: **`ocminersupr/supr-eqminer:latest`** (NVIDIA) and **`ocminersupr/supr-eqminer:amd`** (AMD,
-ROCm OpenCL), also tagged with the version (`:1.0.1`, `:1.0.1-amd`). Configured with environment variables:
+ROCm OpenCL), also tagged with the version (`:1.0.2`, `:1.0.2-amd`). Configured with environment variables:
 
 | Variable | Meaning | Default |
 |---|---|---|
@@ -224,6 +226,7 @@ ROCm OpenCL), also tagged with the version (`:1.0.1`, `:1.0.1-amd`). Configured 
 | `INTENSITY` | `-i` | automatic |
 | `BACKEND` | `auto`, `cuda`, `opencl` | `auto` (`opencl` in the AMD image) |
 | `API_PORT` | JSON + ccminer API on `0.0.0.0:<port>`; `0` = off | `4068` |
+| `ALGO` | algorithm for `-a` | `200_9` |
 | `EXTRA_ARGS` | any further miner options | |
 
 ```
