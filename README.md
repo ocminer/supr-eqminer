@@ -45,14 +45,15 @@ supr-eqminer.exe -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADD
 
 ## Mining on Suprnova
 
-Server `tcash.suprnova.cc`. All ports use VarDiff; they only differ in the starting difficulty:
+Server `tcash.suprnova.cc` (Germany) or `stratum-us.suprnova.cc` (USA), same ports. All ports use VarDiff:
 
 | Port | Use |
 |---|---|
-| `8584` | GPUs — the right port for this miner |
-| `8585` | large farms, rental rigs, stratum proxies |
-| `8583` | CPUs |
+| `8584` | GPUs — the right port for this miner, also for farms, rental rigs and stratum proxies (PPLNS) |
+| `8583` | CPUs (PPLNS) |
 | `8586` | **TLS** (encrypted version of 8584): `stratum+ssl://tcash.suprnova.cc:8586` |
+| `8585` | **SOLO**: you are paid only for blocks your own rigs find, then 99 % of the block (1 % fee) |
+| `8587` | **SOLO over TLS**: `stratum+ssl://tcash.suprnova.cc:8587` |
 
 Mining on Suprnova has no dev fee. Examples:
 
@@ -66,8 +67,11 @@ supr-eqminer -a 200_9 -o stratum+ssl://tcash.suprnova.cc:8586 -u tcu1YOURADDRESS
 # only GPUs 0 and 2, under their own worker name
 supr-eqminer -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1b -d 0,2
 
-# a farm behind a stratum proxy, or rented hashrate
-supr-eqminer -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8585 -u tcu1YOURADDRESS.farm
+# a farm behind a stratum proxy, or rented hashrate (PPLNS; VarDiff goes up to 20M)
+supr-eqminer -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.farm
+
+# solo: the finder keeps 99 % of each block it finds, nothing in between
+supr-eqminer -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8585 -u tcu1YOURADDRESS.rig1
 
 # JSON stats API for a mining OS + ccminer-style API for a monitoring tool on the network
 supr-eqminer -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1 --api -b 0.0.0.0:4068
