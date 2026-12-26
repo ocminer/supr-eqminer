@@ -1,4 +1,4 @@
-# supr-eqminer 1.0.9
+# supr-eqminer 1.0.10
 
 A fast GPU miner for **TCASH (TCSH)** — Equihash 200,9 with the BLAKE3 list hash. By Suprnova.
 
@@ -179,7 +179,7 @@ Both APIs are **read-only** — nothing can be changed through them. One port ca
 
 ```
 $ echo summary | nc 127.0.0.1 4068
-NAME=supr-eqminer;VER=1.0.9;API=1.9;ALGO=200_9;GPUS=3;KHS=3.309;POWER=720000;KHW=0.00460;SOLV=0;ACC=188;REJ=0;ACCMN=3.012;DIFF=4096.000000;NETKHS=0;POOLS=1;WAIT=0;UPTIME=3720;TS=1797198366|
+NAME=supr-eqminer;VER=1.0.10;API=1.9;ALGO=200_9;GPUS=3;KHS=3.309;POWER=720000;KHW=0.00460;SOLV=0;ACC=188;REJ=0;ACCMN=3.012;DIFF=4096.000000;NETKHS=0;POOLS=1;WAIT=0;UPTIME=3720;TS=1797198366|
 ```
 
 Commands: `summary` (`POWER` = whole rig in mW, `KHW` = kSol/s per watt), `threads` (per GPU: `TEMP`, `POWER` in mW, `FAN`, `RPM`, `FREQ`, `MEMFREQ`, `KHS`, `KHW`,
@@ -187,12 +187,12 @@ Commands: `summary` (`POWER` = whole rig in mW, `KHW` = kSol/s per watt), `threa
 
 ## HiveOS
 
-Use the `supr-eqminer-1.0.9_hiveos.tar.gz` package. Flight sheet → Miner: **Custom** → Setup Miner Config:
+Use the `supr-eqminer-1.0.10_hiveos.tar.gz` package. Flight sheet → Miner: **Custom** → Setup Miner Config:
 
 | Field | Value |
 |---|---|
 | Miner name | `supr-eqminer` (filled in from the URL) |
-| Installation URL | `https://github.com/ocminer/supr-eqminer/releases/download/v1.0.9/supr-eqminer-1.0.9_hiveos.tar.gz` |
+| Installation URL | `https://github.com/ocminer/supr-eqminer/releases/download/v1.0.10/supr-eqminer-1.0.10_hiveos.tar.gz` |
 | Hash algorithm | `200_9` (passed to the miner as `-a 200_9`) |
 | Wallet and worker template | `%WAL%.%WORKER_NAME%` |
 | Pool URL | `stratum+tcp://tcash.suprnova.cc:8584` (or `stratum+ssl://tcash.suprnova.cc:8586`) |
@@ -204,7 +204,7 @@ the HiveOS dashboard. NVIDIA and AMD rigs use the same package.
 
 ## mmpOS
 
-Use the `supr-eqminer-mmpos_1.0.9.tar.gz` package as a custom miner: pool `stratum+tcp://tcash.suprnova.cc:8584`,
+Use the `supr-eqminer-mmpos_1.0.10.tar.gz` package as a custom miner: pool `stratum+tcp://tcash.suprnova.cc:8584`,
 user `tcu1YOURADDRESS.<worker>`, pass `x`, algorithm `200_9`. It starts the stats API and reports hashrate per GPU and the share counts.
 
 ## SimpleMining (SMOS)
@@ -212,7 +212,7 @@ user `tcu1YOURADDRESS.<worker>`, pass `x`, algorithm `200_9`. It starts the stat
 Choose **CUSTOM** and put the ZIP URL first in Miner OPTIONS, followed by the miner arguments:
 
 ```
-https://github.com/ocminer/supr-eqminer/releases/download/v1.0.9/supr-eqminer-1.0.9-smos.zip -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1 -p x
+https://github.com/ocminer/supr-eqminer/releases/download/v1.0.10/supr-eqminer-1.0.10-smos.zip -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1 -p x
 ```
 
 The ZIP contains one directory with the executable named `miner`. A real SMOS installation has not been tested yet.
@@ -220,7 +220,7 @@ The ZIP contains one directory with the executable named `miner`. A real SMOS in
 ## Docker / cloud GPUs (vast.ai, RunPod, …)
 
 Images on Docker Hub: **`ocminersupr/supr-eqminer:latest`** (NVIDIA) and **`ocminersupr/supr-eqminer:amd`** (AMD,
-ROCm OpenCL), also tagged with the version (`:1.0.9`, `:1.0.9-amd`). Configured with environment variables:
+ROCm OpenCL), also tagged with the version (`:1.0.10`, `:1.0.10-amd`). Configured with environment variables:
 
 | Variable | Meaning | Default |
 |---|---|---|
