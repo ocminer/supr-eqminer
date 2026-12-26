@@ -1,4 +1,4 @@
-# supr-eqminer 1.0.8
+# supr-eqminer 1.0.9
 
 A fast GPU miner for **TCASH (TCSH)** — Equihash 200,9 with the BLAKE3 list hash. By Suprnova.
 
@@ -88,22 +88,22 @@ Measured with this miner on our own rigs, one process per rig, every solution ve
 
 | GPU | Architecture | Sol/s | Power | Sol/W |
 |---|---|---:|---:|---:|
-| RTX 5090 | Blackwell | 4,270 | 584 W | 7.3 |
-| RTX 5080 | Blackwell | 2,225 | 329 W | 6.8 |
-| RTX 5070 Ti | Blackwell | 1,975 | 258 W | 7.6 |
-| RTX 4070 Ti SUPER | Ada | 1,585 | 284 W | 5.6 |
-| RTX 5060 Ti | Blackwell | 990 | 156 W | 6.4 |
-| RTX 3070 | Ampere | 825 | 221 W | 3.7 |
+| RTX 5090 | Blackwell | 4,410 | 585 W | 7.5 |
+| RTX 5080 | Blackwell | 2,350 | 336 W | 7.0 |
+| RTX 5070 Ti | Blackwell | 2,065 | 267 W | 7.7 |
+| RTX 4070 Ti SUPER | Ada | 1,640 | 284 W | 5.8 |
+| RTX 5060 Ti | Blackwell | 1,030 | 156 W | 6.6 |
+| RTX 3070 | Ampere | 935 | 238 W | 3.9 |
 | CMP 170HX | Ampere (GA100) | 1,285 | | |
-| GTX 1080 Ti | Pascal | 575 | | |
-| RX 7900 XTX | RDNA3 | 1,720 | | |
-| RX 9070 XT | RDNA4 | 1,447 | | |
-| Radeon VII / MI50 | Vega 20 | 650 | | |
-| RX 7600 XT | RDNA3 | 494 | | |
+| GTX 1080 Ti | Pascal | 600 | | |
+| RX 7900 XTX | RDNA3 | 1,775 | | |
+| RX 9070 XT | RDNA4 | 1,545 | | |
+| Radeon VII / MI50 | Vega 20 | 735 | | |
+| RX 7600 XT | RDNA3 | 548 | | |
 
 Power is the board power the driver reports while mining, at stock settings. Compared with the coin's reference
-miner (tcash-nheqminer, one instance per card): RTX 5090 4,270 vs about 1,900 Sol/s, RTX 5070 Ti 1,975 vs 935,
-RTX 5060 Ti 990 vs 620.
+miner (tcash-nheqminer, one instance per card): RTX 5090 4,410 vs about 1,900 Sol/s, RTX 5070 Ti 2,065 vs 935,
+RTX 5060 Ti 1,030 vs 620.
 
 Measure your own cards without a pool: `supr-eqminer --benchmark 60`.
 
@@ -158,7 +158,8 @@ table:
       Total                3308.8   4.60                    720 W                          188/0/0
 ```
 
-`Hot` is the hotspot temperature (AMD; NVIDIA consumer cards do not report it). Shares are accepted / rejected
+`Total` adds up the hashrate and the board power of the rig. If a card does not report its power, the line says how many
+do (`Total (2/3 W)`), and Sol/W counts only those cards. `Hot` is the hotspot temperature (AMD; NVIDIA consumer cards do not report it). Shares are accepted / rejected
 (including stale) / invalid. Each accepted share prints as `✔ accepted GPU0 21 ms [188/0/0]`. During the dev-fee
 seconds (only on non-Suprnova pools) the header shows `dev fee` and those lines are marked `[devfee]`.
 
@@ -167,7 +168,8 @@ seconds (only on non-Suprnova pools) the header shows `dev fee` and those lines 
 Both APIs are **read-only** — nothing can be changed through them. One port can serve both.
 
 **JSON** (`--api`): `curl http://127.0.0.1:4068/` returns one document: `miner`, `ver`, `algo`, `units` (`sol/s`),
-`uptime`, `pool`, `connected`, `difficulty`, `job`, `total_hs`, `hs` (per GPU), `bus_numbers`, `temp`, `fan`,
+`uptime`, `pool`, `connected`, `difficulty`, `job`, `total_hs`, `total_power` (W), `total_sol_per_watt`,
+`power_cards` (how many GPUs report their power), `hs` (per GPU), `bus_numbers`, `temp`, `fan`,
 `power` (arrays per GPU), `ar` (accepted, rejected + stale, invalid), `stale`, `reconnects`, `dev_fee_percent`,
 `dev_fee_active`, and `gpus` — one object per GPU with `id`, `bus`, `name`, `hs`, `hs10`, `accepted`, `rejected`,
 `stale`, `invalid`, `temp`, `hotspot`, `mem_temp`, `fan`, `fan_rpm`, `power`, `power_limit`, `core_mhz`,
@@ -177,20 +179,20 @@ Both APIs are **read-only** — nothing can be changed through them. One port ca
 
 ```
 $ echo summary | nc 127.0.0.1 4068
-NAME=supr-eqminer;VER=1.0.8;API=1.9;ALGO=200_9;GPUS=3;KHS=3.309;SOLV=0;ACC=188;REJ=0;ACCMN=3.012;DIFF=4096.000000;NETKHS=0;POOLS=1;WAIT=0;UPTIME=3720;TS=1797198366|
+NAME=supr-eqminer;VER=1.0.9;API=1.9;ALGO=200_9;GPUS=3;KHS=3.309;POWER=720000;KHW=0.00460;SOLV=0;ACC=188;REJ=0;ACCMN=3.012;DIFF=4096.000000;NETKHS=0;POOLS=1;WAIT=0;UPTIME=3720;TS=1797198366|
 ```
 
-Commands: `summary`, `threads` (per GPU: `TEMP`, `POWER` in mW, `FAN`, `RPM`, `FREQ`, `MEMFREQ`, `KHS`, `KHW`,
+Commands: `summary` (`POWER` = whole rig in mW, `KHW` = kSol/s per watt), `threads` (per GPU: `TEMP`, `POWER` in mW, `FAN`, `RPM`, `FREQ`, `MEMFREQ`, `KHS`, `KHW`,
 `PLIM`, shares), `pool`, `hwinfo`, `help`. Hashrates are in the `KHS` fields as kSol/s (1.0 = 1,000 Sol/s).
 
 ## HiveOS
 
-Use the `supr-eqminer-1.0.8_hiveos.tar.gz` package. Flight sheet → Miner: **Custom** → Setup Miner Config:
+Use the `supr-eqminer-1.0.9_hiveos.tar.gz` package. Flight sheet → Miner: **Custom** → Setup Miner Config:
 
 | Field | Value |
 |---|---|
 | Miner name | `supr-eqminer` (filled in from the URL) |
-| Installation URL | `https://github.com/ocminer/supr-eqminer/releases/download/v1.0.8/supr-eqminer-1.0.8_hiveos.tar.gz` |
+| Installation URL | `https://github.com/ocminer/supr-eqminer/releases/download/v1.0.9/supr-eqminer-1.0.9_hiveos.tar.gz` |
 | Hash algorithm | `200_9` (passed to the miner as `-a 200_9`) |
 | Wallet and worker template | `%WAL%.%WORKER_NAME%` |
 | Pool URL | `stratum+tcp://tcash.suprnova.cc:8584` (or `stratum+ssl://tcash.suprnova.cc:8586`) |
@@ -202,7 +204,7 @@ the HiveOS dashboard. NVIDIA and AMD rigs use the same package.
 
 ## mmpOS
 
-Use the `supr-eqminer-mmpos_1.0.8.tar.gz` package as a custom miner: pool `stratum+tcp://tcash.suprnova.cc:8584`,
+Use the `supr-eqminer-mmpos_1.0.9.tar.gz` package as a custom miner: pool `stratum+tcp://tcash.suprnova.cc:8584`,
 user `tcu1YOURADDRESS.<worker>`, pass `x`, algorithm `200_9`. It starts the stats API and reports hashrate per GPU and the share counts.
 
 ## SimpleMining (SMOS)
@@ -210,7 +212,7 @@ user `tcu1YOURADDRESS.<worker>`, pass `x`, algorithm `200_9`. It starts the stat
 Choose **CUSTOM** and put the ZIP URL first in Miner OPTIONS, followed by the miner arguments:
 
 ```
-https://github.com/ocminer/supr-eqminer/releases/download/v1.0.8/supr-eqminer-1.0.8-smos.zip -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1 -p x
+https://github.com/ocminer/supr-eqminer/releases/download/v1.0.9/supr-eqminer-1.0.9-smos.zip -a 200_9 -o stratum+tcp://tcash.suprnova.cc:8584 -u tcu1YOURADDRESS.rig1 -p x
 ```
 
 The ZIP contains one directory with the executable named `miner`. A real SMOS installation has not been tested yet.
@@ -218,7 +220,7 @@ The ZIP contains one directory with the executable named `miner`. A real SMOS in
 ## Docker / cloud GPUs (vast.ai, RunPod, …)
 
 Images on Docker Hub: **`ocminersupr/supr-eqminer:latest`** (NVIDIA) and **`ocminersupr/supr-eqminer:amd`** (AMD,
-ROCm OpenCL), also tagged with the version (`:1.0.8`, `:1.0.8-amd`). Configured with environment variables:
+ROCm OpenCL), also tagged with the version (`:1.0.9`, `:1.0.9-amd`). Configured with environment variables:
 
 | Variable | Meaning | Default |
 |---|---|---|
